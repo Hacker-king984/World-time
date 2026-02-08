@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hacker King Clock</title>
+<style>
+body {
+    font-family: 'Arial', sans-serif;
+    background: #0d0d0d;
+    color: #00ff9c;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+}
+h1 {
+    margin-bottom: 20px;
+}
+.clock-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+}
+.clock {
+    background: #111;
+    border: 2px solid #00ff9c;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    min-width: 150px;
+}
+.clock h2 {
+    margin: 0 0 10px 0;
+}
+.digital {
+    font-size: 24px;
+}
+.analog {
+    width: 120px;
+    height: 120px;
+    border: 4px solid #00ff9c;
+    border-radius: 50%;
+    position: relative;
+    margin: auto;
+    background: #000;
+}
+.hand {
+    position: absolute;
+    width: 50%;
+    background: #00ff9c;
+    top: 50%;
+    transform-origin: 100%;
+    transform: rotate(90deg);
+}
+.hand.hour { height: 4px; }
+.hand.minute { height: 3px; }
+.hand.second { height: 2px; background: #ff0000; }
+</style>
+</head>
+<body>
+<h1>Hacker King Real-Time Clock</h1>
+<div class="clock-container">
+    <div class="clock">
+        <h2>Digital Clock 1</h2>
+        <div id="digital1" class="digital">--:--:--</div>
+    </div>
+    <div class="clock">
+        <h2>Digital Clock 2</h2>
+        <div id="digital2" class="digital">--:--:--</div>
+    </div>
+    <div class="clock">
+        <h2>Digital Clock 3</h2>
+        <div id="digital3" class="digital">--:--:--</div>
+    </div>
+    <div class="clock">
+        <h2>Analog Clock 1</h2>
+        <div class="analog" id="analog1">
+            <div class="hand hour" id="h1"></div>
+            <div class="hand minute" id="m1"></div>
+            <div class="hand second" id="s1"></div>
+        </div>
+    </div>
+    <div class="clock">
+        <h2>Analog Clock 2</h2>
+        <div class="analog" id="analog2">
+            <div class="hand hour" id="h2"></div>
+            <div class="hand minute" id="m2"></div>
+            <div class="hand second" id="s2"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Function to fetch time from WorldTimeAPI
+async function fetchTime() {
+    try {
+        const res = await fetch("http://worldtimeapi.org/api/timezone/Asia/Karachi");
+        const data = await res.json();
+        return new Date(data.datetime);
+    } catch (error) {
+        console.error("API error:", error);
+        return new Date(); // fallback to local time
+    }
+}
+
+// Function to format time
+function formatTime(date) {
+    let h = date.getHours().toString().padStart(2,'0');
+    let m = date.getMinutes().toString().padStart(2,'0');
+    let s = date.getSeconds().toString().padStart(2,'0');
+    return `${h}:${m}:${s}`;
+}
+
+// Update digital clocks
+async function updateClocks() {
+    const time = await fetchTime();
+
+    document.getElementById("digital1").textContent = formatTime(time);
+    document.getElementById("digital2").textContent = formatTime(time);
+    document.getElementById("digital3").textContent = formatTime(time);
+
+    // Update analog clocks
+    const hours = time.getHours();
+    const minutes = time.getMinutes();
+    const seconds = time.getSeconds();
+
+    // Analog 1
+    document.getElementById("h1").style.transform = `rotate(${(hours % 12)*30 + minutes*0.5}deg)`;
+    document.getElementById("m1").style.transform = `rotate(${minutes*6}deg)`;
+    document.getElementById("s1").style.transform = `rotate(${seconds*6}deg)`;
+
+    // Analog 2 (slightly different style)
+    document.getElementById("h2").style.transform = `rotate(${(hours % 12)*30 + minutes*0.5 + 90}deg)`;
+    document.getElementById("m2").style.transform = `rotate(${minutes*6 + 90}deg)`;
+    document.getElementById("s2").style.transform = `rotate(${seconds*6 + 90}deg)`;
+}
+
+// Refresh every second
+setInterval(updateClocks, 1000);
+updateClocks();
+</script>
+</body>
+          </html>
